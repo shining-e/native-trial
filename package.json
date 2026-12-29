@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc",
+    "test": "node --test test/*.test.ts",
     "build": "tsc && vite build",
     "cap:add:ios": "cap add ios --packagemanager SPM",
     "cap:sync": "cap sync ios"

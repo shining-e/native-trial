@@ -13,6 +13,8 @@ export async function scheduleNotification(minutes: number): Promise<string> {
         id: minutes,
         title: "Native Trial",
         body: `予定の時刻: ${at.toLocaleTimeString("ja-JP")}`,
+        // 指定しないと無音になる。この名前の音は入れていないので、iOS の標準の通知音が鳴る
+        sound: "default",
         schedule: { at },
       },
     ],

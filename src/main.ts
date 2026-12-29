@@ -1,24 +1,13 @@
-import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { cancelAlarms, listAlarms, scheduleAlarm } from "./alarm";
+import { playHaptic, type HapticName } from "./haptics";
 import { cancelNotifications, scheduleNotification } from "./notify";
+import { setupPullView } from "./pullView";
 
 const LONG_WAIT_MINUTES = 180;
 
-async function impact(style: ImpactStyle): Promise<string> {
-  await Haptics.impact({ style });
-  return `触覚: ${style}`;
-}
-
-async function selection(): Promise<string> {
-  await Haptics.selectionStart();
-  await Haptics.selectionChanged();
-  await Haptics.selectionEnd();
-  return "触覚: SELECTION";
-}
-
-async function result(type: NotificationType): Promise<string> {
-  await Haptics.notification({ type });
-  return `触覚: ${type}`;
+async function haptic(name: HapticName): Promise<string> {
+  await playHaptic(name);
+  return `触覚: ${name}`;
 }
 
 const actions: Record<string, () => Promise<string>> = {
@@ -29,12 +18,12 @@ const actions: Record<string, () => Promise<string>> = {
   "notify-1": () => scheduleNotification(1),
   "notify-180": () => scheduleNotification(LONG_WAIT_MINUTES),
   "notify-cancel": cancelNotifications,
-  "haptic-light": () => impact(ImpactStyle.Light),
-  "haptic-medium": () => impact(ImpactStyle.Medium),
-  "haptic-heavy": () => impact(ImpactStyle.Heavy),
-  "haptic-selection": selection,
-  "haptic-success": () => result(NotificationType.Success),
-  "haptic-warning": () => result(NotificationType.Warning),
+  "haptic-light": () => haptic("light"),
+  "haptic-medium": () => haptic("medium"),
+  "haptic-heavy": () => haptic("heavy"),
+  "haptic-selection": () => haptic("selection"),
+  "haptic-success": () => haptic("success"),
+  "haptic-warning": () => haptic("warning"),
 };
 
 function log(message: string): void {
@@ -62,3 +51,5 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
     );
   });
 }
+
+setupPullView(log, describeError);
