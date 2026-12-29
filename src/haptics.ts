@@ -28,6 +28,26 @@ export type PullPreset = {
 
 export const PULL_PRESETS: readonly PullPreset[] = [
   {
+    label: "H 始め強・成功",
+    note: "引き始め（強）・決まる（中）・戻る（軽）・離す（成功）。刻みなし",
+    haptics: {
+      begin: "heavy",
+      arm: "medium",
+      disarm: "light",
+      fire: "success",
+    },
+  },
+  {
+    label: "H2 始め中・成功",
+    note: "引き始め（中）・決まる（中）・戻る（軽）・離す（成功）。刻みなし",
+    haptics: {
+      begin: "medium",
+      arm: "medium",
+      disarm: "light",
+      fire: "success",
+    },
+  },
+  {
     label: "B 刻みなし",
     note: "引き始め（軽）・決まる（中）・戻る（軽）",
     haptics: { begin: "light", arm: "medium", disarm: "light" },

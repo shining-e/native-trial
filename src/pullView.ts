@@ -81,7 +81,7 @@ export function setupPullView(
 
   const spacings = requireElement<HTMLElement>("#pull-spacings");
 
-  let preset: PullPreset = requireItem(PULL_PRESETS, 2);
+  let preset: PullPreset = requireItem(PULL_PRESETS, 0);
   let spacing: TickSpacing = requireItem(TICK_SPACINGS, 1);
   let session: Session | undefined;
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
