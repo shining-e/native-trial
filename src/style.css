@@ -51,6 +51,7 @@ button:active {
 }
 
 #pull-presets,
+#pull-spacings,
 #pull-row,
 #pull-note,
 #pull-guide {
@@ -63,7 +64,14 @@ button:active {
   gap: 8px;
 }
 
-#pull-presets button[aria-pressed="true"] {
+#pull-spacings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+#pull-presets button[aria-pressed="true"],
+#pull-spacings button[aria-pressed="true"] {
   background: color-mix(in srgb, currentColor 18%, transparent);
   font-weight: 600;
 }
@@ -78,7 +86,7 @@ button:active {
 #pull-row {
   display: grid;
   place-items: center;
-  padding: 16px 0;
+  height: 256px;
   border-radius: 12px;
   background: color-mix(in srgb, currentColor 6%, transparent);
 }
@@ -88,7 +96,7 @@ button:active {
   height: 56px;
   border-radius: 50%;
   background: Canvas;
-  touch-action: pan-y;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
