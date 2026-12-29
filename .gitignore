@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.ipa
+*.log
+.env*
+.DS_Store
+*.p12
+*.p8
+*.mobileprovision

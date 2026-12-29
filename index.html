@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Native Trial</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Native Trial</h1>
+
+      <section>
+        <h2>アラーム（AlarmKit）</h2>
+        <button data-action="alarm-1">1〜2 分後に鳴らす</button>
+        <button data-action="alarm-180">3 時間後に鳴らす</button>
+        <button data-action="alarm-list">予約を見る</button>
+        <button data-action="alarm-cancel">予約をすべて消す</button>
+      </section>
+
+      <section>
+        <h2>ローカル通知（比べる用）</h2>
+        <button data-action="notify-1">1 分後に知らせる</button>
+        <button data-action="notify-180">3 時間後に知らせる</button>
+        <button data-action="notify-cancel">予約をすべて消す</button>
+      </section>
+
+      <section>
+        <h2>触覚</h2>
+        <button data-action="haptic-light">軽い</button>
+        <button data-action="haptic-medium">中</button>
+        <button data-action="haptic-heavy">強い</button>
+        <button data-action="haptic-selection">カチッ（選択）</button>
+        <button data-action="haptic-success">成功</button>
+        <button data-action="haptic-warning">注意</button>
+      </section>
+
+      <section>
+        <h2>記録</h2>
+        <ol id="log" aria-live="polite"></ol>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
