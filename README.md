@@ -2,7 +2,7 @@
 
 iPhone のネイティブ機能を Capacitor から試すための、小さな実験用アプリ。
 
-- アラーム（AlarmKit。iOS 26 以上）
+- アラーム（AlarmKit。iOS 26 以上）。秒まで指定する予約は自作のプラグイン（`plugins/exact-alarm`）
 - ローカル通知（アラームと比べる用）
 - 触覚フィードバック
 

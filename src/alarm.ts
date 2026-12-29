@@ -1,5 +1,15 @@
+import { registerPlugin } from "@capacitor/core";
 import { Alarm } from "@capawesome/capacitor-alarm";
 
+interface ExactAlarmPlugin {
+  schedule(options: { at: number; label: string }): Promise<{ id: string }>;
+}
+
+/** 自作のプラグイン（plugins/exact-alarm）。日時を秒まで指定できる。 */
+const ExactAlarm = registerPlugin<ExactAlarmPlugin>("ExactAlarm");
+
+const LABEL = "Native Trial";
+const SECOND_MS = 1_000;
 const MINUTE_MS = 60_000;
 
 /** プラグインは時・分しか受け取れないので、必ず先の時刻になるよう次の分へ切り上げる。 */
@@ -11,20 +21,44 @@ export function alarmTime(now: Date, minutes: number): Date {
   return target;
 }
 
-export async function scheduleAlarm(minutes: number): Promise<string> {
+/** ずれを目で比べやすいよう、ミリ秒を切り上げてちょうどの秒にする。 */
+export function exactTime(now: Date, seconds: number): Date {
+  const target = now.getTime() + seconds * SECOND_MS;
+  return new Date(Math.ceil(target / SECOND_MS) * SECOND_MS);
+}
+
+/** 予約できない理由。予約できるなら null。 */
+async function findBlocker(): Promise<string | null> {
   const { isAvailable } = await Alarm.isAvailable();
   if (!isAvailable) return "AlarmKit が使えない端末です";
 
   const { alarms } = await Alarm.requestPermissions();
-  if (alarms !== "granted") return `アラームの許可がありません（${alarms}）`;
+  return alarms === "granted"
+    ? null
+    : `アラームの許可がありません（${alarms}）`;
+}
+
+export async function scheduleAlarm(minutes: number): Promise<string> {
+  const blocker = await findBlocker();
+  if (blocker) return blocker;
 
   const at = alarmTime(new Date(), minutes);
   await Alarm.createAlarm({
     hour: at.getHours(),
     minute: at.getMinutes(),
-    label: "Native Trial",
+    label: LABEL,
   });
   return `アラームを予約: ${at.toLocaleTimeString("ja-JP")}`;
+}
+
+export async function scheduleExactAlarm(seconds: number): Promise<string> {
+  const blocker = await findBlocker();
+  if (blocker) return blocker;
+
+  const at = exactTime(new Date(), seconds);
+  const time = at.toLocaleTimeString("ja-JP");
+  await ExactAlarm.schedule({ at: at.getTime(), label: `${LABEL} ${time}` });
+  return `秒まで指定して予約: ${time}`;
 }
 
 export async function listAlarms(): Promise<string> {

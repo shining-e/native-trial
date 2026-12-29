@@ -1,4 +1,9 @@
-import { cancelAlarms, listAlarms, scheduleAlarm } from "./alarm";
+import {
+  cancelAlarms,
+  listAlarms,
+  scheduleAlarm,
+  scheduleExactAlarm,
+} from "./alarm";
 import { playHaptic, type HapticName } from "./haptics";
 import { cancelNotifications, scheduleNotification } from "./notify";
 import { setupPullView } from "./pullView";
@@ -13,6 +18,8 @@ async function haptic(name: HapticName): Promise<string> {
 const actions: Record<string, () => Promise<string>> = {
   "alarm-1": () => scheduleAlarm(1),
   "alarm-180": () => scheduleAlarm(LONG_WAIT_MINUTES),
+  "exact-90": () => scheduleExactAlarm(90),
+  "exact-1500": () => scheduleExactAlarm(1500),
   "alarm-list": listAlarms,
   "alarm-cancel": cancelAlarms,
   "notify-1": () => scheduleNotification(1),

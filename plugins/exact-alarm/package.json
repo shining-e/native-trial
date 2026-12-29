@@ -1,0 +1,11 @@
+{
+  "name": "exact-alarm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "日時を秒まで指定して AlarmKit のアラームを予約する、実験用のプラグイン（iOS だけ）",
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  }
+}

@@ -14,7 +14,8 @@ let package = Package(
         .package(name: "capacitor-ios", path: "symlinks/capacitor-ios"),
         .package(name: "CapacitorHaptics", path: "../../../node_modules/@capacitor/haptics"),
         .package(name: "CapacitorLocalNotifications", path: "../../../node_modules/@capacitor/local-notifications"),
-        .package(name: "CapawesomeCapacitorAlarm", path: "../../../node_modules/@capawesome/capacitor-alarm")
+        .package(name: "CapawesomeCapacitorAlarm", path: "../../../node_modules/@capawesome/capacitor-alarm"),
+        .package(name: "ExactAlarm", path: "../../../plugins/exact-alarm")
     ],
     targets: [
         .target(
@@ -23,7 +24,8 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor-ios"),
                 .product(name: "CapacitorHaptics", package: "CapacitorHaptics"),
                 .product(name: "CapacitorLocalNotifications", package: "CapacitorLocalNotifications"),
-                .product(name: "CapawesomeCapacitorAlarm", package: "CapawesomeCapacitorAlarm")
+                .product(name: "CapawesomeCapacitorAlarm", package: "CapawesomeCapacitorAlarm"),
+                .product(name: "ExactAlarm", package: "ExactAlarm")
             ]
         )
     ]
