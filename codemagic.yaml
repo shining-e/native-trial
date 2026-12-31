@@ -5,9 +5,17 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 30
     environment:
+      # GOOGLE_SERVICE_INFO_PLIST（base64）と VITE_SOCKET_HOST。値はリポジトリに置かない
+      groups:
+        - auth_trial
       node: 24
       xcode: 27.2
     scripts:
+      - name: Check auth settings
+        script: |
+          set -e
+          test -n "$GOOGLE_SERVICE_INFO_PLIST"
+          test -n "$VITE_SOCKET_HOST"
       - name: Install dependencies
         script: npm ci
       - name: Build web assets
@@ -27,6 +35,23 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
+      # 署名の前なので、組み立てた後のアプリに足せる。無いまま起動すると Firebase の初期化で落ちる
+      - name: Add Firebase settings
+        script: |
+          set -e
+          app=build/Build/Products/Release-iphoneos/App.app
+          settings="$app/GoogleService-Info.plist"
+          echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > "$settings"
+          plutil -lint "$settings"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :BUNDLE_ID' "$settings")
+          test "$bundle" = "io.github.shininge.nativetrial"
+          scheme=$(/usr/libexec/PlistBuddy -c 'Print :REVERSED_CLIENT_ID' "$settings")
+          /usr/libexec/PlistBuddy \
+            -c 'Add :CFBundleURLTypes array' \
+            -c 'Add :CFBundleURLTypes:0 dict' \
+            -c 'Add :CFBundleURLTypes:0:CFBundleURLSchemes array' \
+            -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string $scheme" \
+            "$app/Info.plist"
       - name: Package IPA
         script: |
           set -e

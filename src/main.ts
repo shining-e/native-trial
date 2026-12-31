@@ -5,6 +5,13 @@ import {
   scheduleExactAlarm,
   WIDGET_TEST_ID,
 } from "./alarm";
+import {
+  checkSocket,
+  refreshToken,
+  showUser,
+  signInWithGoogle,
+  signOut,
+} from "./auth";
 import { playHaptic, type HapticName } from "./haptics";
 import { cancelNotifications, scheduleNotification } from "./notify";
 import { setupPullView } from "./pullView";
@@ -29,6 +36,11 @@ const actions: Record<string, () => Promise<string>> = {
   "notify-180": () => scheduleNotification(LONG_WAIT_MINUTES),
   "notify-cancel": cancelNotifications,
   "push-token": showPushToken,
+  "auth-sign-in": signInWithGoogle,
+  "auth-user": showUser,
+  "auth-socket": checkSocket,
+  "auth-refresh": refreshToken,
+  "auth-sign-out": signOut,
   "haptic-light": () => haptic("light"),
   "haptic-medium": () => haptic("medium"),
   "haptic-heavy": () => haptic("heavy"),
