@@ -2,8 +2,16 @@ import { registerPlugin } from "@capacitor/core";
 import { Alarm } from "@capawesome/capacitor-alarm";
 
 interface ExactAlarmPlugin {
-  schedule(options: { at: number; label: string }): Promise<{ id: string }>;
+  /** id を渡すと、同じ id の前の予約を消してから入れる。 */
+  schedule(options: {
+    at: number;
+    label: string;
+    id?: string;
+  }): Promise<{ id: string }>;
 }
+
+/** ウィジェット（ios/App/AlarmWidget）が、一覧に見えなくても消せるかを試す予約の id。 */
+export const WIDGET_TEST_ID = "00000000-0000-4000-9000-000000000001";
 
 /** 自作のプラグイン（plugins/exact-alarm）。日時を秒まで指定できる。 */
 const ExactAlarm = registerPlugin<ExactAlarmPlugin>("ExactAlarm");
@@ -51,7 +59,10 @@ export async function scheduleAlarm(minutes: number): Promise<string> {
   return `アラームを予約: ${at.toLocaleTimeString("ja-JP")}`;
 }
 
-export async function scheduleExactAlarm(seconds: number): Promise<string> {
+export async function scheduleExactAlarm(
+  seconds: number,
+  fixedId?: string,
+): Promise<string> {
   const blocker = await findBlocker();
   if (blocker) return blocker;
 
@@ -60,6 +71,7 @@ export async function scheduleExactAlarm(seconds: number): Promise<string> {
   const { id } = await ExactAlarm.schedule({
     at: at.getTime(),
     label: `${LABEL} ${time}`,
+    id: fixedId,
   });
   return `秒まで指定して予約: ${time}（id: ${id}）`;
 }

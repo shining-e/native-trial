@@ -3,6 +3,7 @@ import {
   listAlarms,
   scheduleAlarm,
   scheduleExactAlarm,
+  WIDGET_TEST_ID,
 } from "./alarm";
 import { playHaptic, type HapticName } from "./haptics";
 import { cancelNotifications, scheduleNotification } from "./notify";
@@ -21,6 +22,7 @@ const actions: Record<string, () => Promise<string>> = {
   "alarm-180": () => scheduleAlarm(LONG_WAIT_MINUTES),
   "exact-90": () => scheduleExactAlarm(90),
   "exact-1500": () => scheduleExactAlarm(1500),
+  "exact-widget": () => scheduleExactAlarm(600, WIDGET_TEST_ID),
   "alarm-list": listAlarms,
   "alarm-cancel": cancelAlarms,
   "notify-1": () => scheduleNotification(1),

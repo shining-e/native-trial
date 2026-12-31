@@ -23,9 +23,10 @@ public class ExactAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         let date = Date(timeIntervalSince1970: at / 1000)
         let label = call.getString("label") ?? "Alarm"
+        let fixedID = call.getString("id").flatMap(UUID.init(uuidString:))
         Task {
             do {
-                let id = try await ExactAlarmScheduler.schedule(at: date, label: label)
+                let id = try await ExactAlarmScheduler.schedule(at: date, label: label, fixedID: fixedID)
                 call.resolve(["id": id.uuidString])
             } catch {
                 // 端末のログを覗けないので、エラーの種類まで画面へ返す。
@@ -39,8 +40,12 @@ public class ExactAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
 private enum ExactAlarmScheduler {
     struct EmptyMetadata: AlarmMetadata {}
 
-    static func schedule(at date: Date, label: String) async throws -> UUID {
-        let id = UUID()
+    static func schedule(at date: Date, label: String, fixedID: UUID?) async throws -> UUID {
+        let id = fixedID ?? UUID()
+        if fixedID != nil {
+            // 前の予約がなければ失敗してよい。
+            try? AlarmManager.shared.cancel(id: id)
+        }
         let attributes = AlarmAttributes<EmptyMetadata>(
             presentation: AlarmPresentation(alert: makeAlert(label: label)),
             tintColor: .accentColor)
