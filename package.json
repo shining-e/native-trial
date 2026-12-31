@@ -16,6 +16,7 @@
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/ios": "^9.2.1",
     "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/push-notifications": "^9.0.3",
     "@capawesome/capacitor-alarm": "^0.2.0",
     "exact-alarm": "file:plugins/exact-alarm"
   },

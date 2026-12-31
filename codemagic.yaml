@@ -32,6 +32,7 @@ workflows:
           set -e
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          test -f Payload/App.app/PlugIns/PushSync.appex/PushSync
           zip -qry native-trial.ipa Payload
     artifacts:
       - native-trial.ipa

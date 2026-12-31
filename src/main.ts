@@ -7,6 +7,7 @@ import {
 import { playHaptic, type HapticName } from "./haptics";
 import { cancelNotifications, scheduleNotification } from "./notify";
 import { setupPullView } from "./pullView";
+import { showPushToken } from "./push";
 
 const LONG_WAIT_MINUTES = 180;
 
@@ -25,6 +26,7 @@ const actions: Record<string, () => Promise<string>> = {
   "notify-1": () => scheduleNotification(1),
   "notify-180": () => scheduleNotification(LONG_WAIT_MINUTES),
   "notify-cancel": cancelNotifications,
+  "push-token": showPushToken,
   "haptic-light": () => haptic("light"),
   "haptic-medium": () => haptic("medium"),
   "haptic-heavy": () => haptic("heavy"),

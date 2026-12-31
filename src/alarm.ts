@@ -57,8 +57,11 @@ export async function scheduleExactAlarm(seconds: number): Promise<string> {
 
   const at = exactTime(new Date(), seconds);
   const time = at.toLocaleTimeString("ja-JP");
-  await ExactAlarm.schedule({ at: at.getTime(), label: `${LABEL} ${time}` });
-  return `秒まで指定して予約: ${time}`;
+  const { id } = await ExactAlarm.schedule({
+    at: at.getTime(),
+    label: `${LABEL} ${time}`,
+  });
+  return `秒まで指定して予約: ${time}（id: ${id}）`;
 }
 
 export async function listAlarms(): Promise<string> {
