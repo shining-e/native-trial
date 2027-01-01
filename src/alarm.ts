@@ -1,5 +1,6 @@
 import { registerPlugin } from "@capacitor/core";
 import { Alarm } from "@capawesome/capacitor-alarm";
+import { exactTime } from "./time";
 
 interface ExactAlarmPlugin {
   /** id を渡すと、同じ id の前の予約を消してから入れる。 */
@@ -17,7 +18,6 @@ export const WIDGET_TEST_ID = "00000000-0000-4000-9000-000000000001";
 const ExactAlarm = registerPlugin<ExactAlarmPlugin>("ExactAlarm");
 
 const LABEL = "Native Trial";
-const SECOND_MS = 1_000;
 const MINUTE_MS = 60_000;
 
 /** プラグインは時・分しか受け取れないので、必ず先の時刻になるよう次の分へ切り上げる。 */
@@ -29,14 +29,8 @@ export function alarmTime(now: Date, minutes: number): Date {
   return target;
 }
 
-/** ずれを目で比べやすいよう、ミリ秒を切り上げてちょうどの秒にする。 */
-export function exactTime(now: Date, seconds: number): Date {
-  const target = now.getTime() + seconds * SECOND_MS;
-  return new Date(Math.ceil(target / SECOND_MS) * SECOND_MS);
-}
-
 /** 予約できない理由。予約できるなら null。 */
-async function findBlocker(): Promise<string | null> {
+export async function findBlocker(): Promise<string | null> {
   const { isAvailable } = await Alarm.isAvailable();
   if (!isAvailable) return "AlarmKit が使えない端末です";
 
@@ -44,6 +38,12 @@ async function findBlocker(): Promise<string | null> {
   return alarms === "granted"
     ? null
     : `アラームの許可がありません（${alarms}）`;
+}
+
+/** 許可は呼ぶ側が先に取る。 */
+export async function scheduleAt(at: Date): Promise<string> {
+  const label = `${LABEL} ${at.toLocaleString("ja-JP")}`;
+  return (await ExactAlarm.schedule({ at: at.getTime(), label })).id;
 }
 
 export async function scheduleAlarm(minutes: number): Promise<string> {

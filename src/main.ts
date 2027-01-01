@@ -16,6 +16,14 @@ import { playHaptic, type HapticName } from "./haptics";
 import { cancelNotifications, scheduleNotification } from "./notify";
 import { setupPullView } from "./pullView";
 import { showPushToken } from "./push";
+import {
+  probeLimit,
+  scheduleAfterExpiry,
+  scheduleSeries,
+  showAlarms,
+  showEvents,
+} from "./series";
+import { showRecords, writeRecords } from "./storage";
 
 const LONG_WAIT_MINUTES = 180;
 
@@ -32,6 +40,13 @@ const actions: Record<string, () => Promise<string>> = {
   "exact-widget": () => scheduleExactAlarm(600, WIDGET_TEST_ID),
   "alarm-list": listAlarms,
   "alarm-cancel": cancelAlarms,
+  "series-start": scheduleSeries,
+  "series-events": showEvents,
+  "series-list": showAlarms,
+  "limit-probe": probeLimit,
+  "expiry-8d": scheduleAfterExpiry,
+  "records-write": writeRecords,
+  "records-show": showRecords,
   "notify-1": () => scheduleNotification(1),
   "notify-180": () => scheduleNotification(LONG_WAIT_MINUTES),
   "notify-cancel": cancelNotifications,
