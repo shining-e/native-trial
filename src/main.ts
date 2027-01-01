@@ -19,6 +19,7 @@ import { showPushToken } from "./push";
 import {
   probeLimit,
   scheduleAfterExpiry,
+  scheduleAutoQuiet,
   scheduleSeries,
   showAlarms,
   showEvents,
@@ -41,6 +42,7 @@ const actions: Record<string, () => Promise<string>> = {
   "alarm-list": listAlarms,
   "alarm-cancel": cancelAlarms,
   "series-start": scheduleSeries,
+  "auto-quiet": scheduleAutoQuiet,
   "series-events": showEvents,
   "series-list": showAlarms,
   "limit-probe": probeLimit,

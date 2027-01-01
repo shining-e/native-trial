@@ -1,3 +1,4 @@
+import ActivityKit
 import AlarmKit
 import AppIntents
 import Capacitor
@@ -17,6 +18,7 @@ class SeriesAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     /// `times` は 1970 年からのミリ秒の並び。前の続きの予約は消してから入れる。許可は呼ぶ側が先に取る。
+    /// `alternate` なら、2・4・… 回目を無音にする（前の回の音を、アプリが閉じていても止められるかの試験）。
     @objc func schedule(_ call: CAPPluginCall) {
         guard #available(iOS 26.1, *) else {
             call.unavailable("iOS 26.1 or later is required.")
@@ -27,9 +29,10 @@ class SeriesAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         let dates = times.map { Date(timeIntervalSince1970: $0 / 1000) }
+        let alternate = call.getBool("alternate") ?? false
         Task {
             do {
-                try await AlarmSeries.schedule(at: dates)
+                try await AlarmSeries.schedule(at: dates, alternate: alternate)
                 call.resolve()
             } catch {
                 call.reject(AlarmSeries.describe(error))
@@ -82,7 +85,7 @@ enum AlarmSeries {
     private struct EmptyMetadata: AlarmMetadata {}
     private static let key = "seriesIDs"
 
-    static func schedule(at dates: [Date]) async throws {
+    static func schedule(at dates: [Date], alternate: Bool) async throws {
         cancelAll(ids: savedIDs())
         let ids = dates.map { _ in UUID() }
         // 途中で失敗しても後で消せるよう、予約より先に覚える。
@@ -90,7 +93,8 @@ enum AlarmSeries {
         for (index, date) in dates.enumerated() {
             let number = index + 1
             let time = date.formatted(date: .omitted, time: .standard)
-            let title = "\(number)/\(dates.count) \(time)"
+            let isSilent = alternate && index % 2 == 1
+            let title = "\(number)/\(dates.count) \(time)\(isSilent ? " 無音" : "")"
             let alert = AlarmPresentation.Alert(
                 title: LocalizedStringResource("\(title)"),
                 secondaryButton: AlarmButton(
@@ -103,12 +107,13 @@ enum AlarmSeries {
                 schedule: .fixed(date),
                 attributes: attributes,
                 stopIntent: StopSeriesIntent(number: number),
-                secondaryIntent: OpenSeriesIntent(number: number))
+                secondaryIntent: OpenSeriesIntent(number: number),
+                sound: isSilent ? .named("silent.wav") : .default)
             _ = try await AlarmManager.shared.schedule(id: ids[index], configuration: configuration)
         }
     }
 
-    /// 押された回の音を止め、残りの回を消す。
+    /// 押された回の音を止め、ほかの回を消す。次の回に引き継がれた前の回も、鳴っている扱いのまま残るので消す。
     static func finish(action: String, number: Int) {
         let ids = savedIDs()
         var stopped = "対象なし"
@@ -121,7 +126,7 @@ enum AlarmSeries {
                 stopped = "失敗 \(describe(error))"
             }
         }
-        let failures = cancelAll(ids: Array(ids.dropFirst(number)))
+        let failures = cancelAll(ids: ids.enumerated().filter { $0.offset != number - 1 }.map(\.element))
         let left = (try? AlarmManager.shared.alarms.filter { ids.contains($0.id) }.count)
             .map(String.init) ?? "不明"
         EventLog.add("「\(action)」\(number) 回目: 音を止める=\(stopped)・取消の失敗 \(failures) 件・残り \(left) 件")

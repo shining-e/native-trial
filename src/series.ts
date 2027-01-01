@@ -4,7 +4,7 @@ import { findBlocker, scheduleAt } from "./alarm";
 import { exactTime, seriesTimes } from "./time";
 
 interface SeriesAlarmPlugin {
-  schedule(options: { times: number[] }): Promise<void>;
+  schedule(options: { times: number[]; alternate?: boolean }): Promise<void>;
   list(): Promise<{ alarms: { at?: number; state: string }[] }>;
   events(): Promise<{ events: string[] }>;
 }
@@ -37,6 +37,23 @@ export async function scheduleSeries(): Promise<string> {
   await SeriesAlarm.schedule({ times });
   const clock = times.map((at) => new Date(at).toLocaleTimeString("ja-JP"));
   return `3 分おきに ${SERIES_COUNT} 回: ${clock.join("、")}`;
+}
+
+/** 1 分鳴る → 2 分無音 → 1 分鳴る → 無音。アプリが閉じていても音が止まるかを見る。 */
+export async function scheduleAutoQuiet(): Promise<string> {
+  const blocker = await findBlocker();
+  if (blocker) return blocker;
+
+  const now = new Date();
+  const times = [60, 120, 240, 300].map((seconds) =>
+    exactTime(now, seconds).getTime(),
+  );
+  await SeriesAlarm.schedule({ times, alternate: true });
+  const clock = times.map(
+    (at, index) =>
+      `${new Date(at).toLocaleTimeString("ja-JP")} ${index % 2 === 0 ? "鳴る" : "無音"}`,
+  );
+  return `自動で止まるか: ${clock.join("、")}`;
 }
 
 export async function showEvents(): Promise<string> {
